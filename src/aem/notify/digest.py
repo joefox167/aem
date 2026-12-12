@@ -27,7 +27,7 @@ _env = Environment(
 # the plain-text branch of the multipart: block tags must not leave blank lines
 _text_env = Environment(
     loader=PackageLoader("aem", "web/templates"),
-    autoescape=False,
+    autoescape=False,  # noqa: S701 -- plain-text email body; HTML escaping would corrupt it
     trim_blocks=True,
     lstrip_blocks=True,
 )

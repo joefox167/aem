@@ -1,0 +1,2 @@
+# Public reCAPTCHA *site* key inside a scraped public web page (test fixture), not a secret.
+203c9ee8dd5a768ef992618d5ddaf6072098337a:tests/fixtures/bullock_films.html:generic-api-key:1455

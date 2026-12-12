@@ -60,8 +60,21 @@ def backup_db(db_path: str) -> None:
         raise
 
 
+def seed_backup_metric(db_path: str) -> None:
+    """Initialise the last-success gauge from the newest backup on disk.
+
+    The gauge otherwise starts at 0 after every pod restart, so AEMBackupStale fired falsely
+    until the next 03:00 backup ran.
+    """
+    backups = sorted((Path(db_path).parent / "backups").glob("aem-*.db"),
+                     key=lambda f: f.stat().st_mtime)
+    if backups:
+        metrics.DB_BACKUP_LAST_SUCCESS.set(backups[-1].stat().st_mtime)
+
+
 def build_scheduler(session_factory, collectors, settings: Settings,
                     cfg: AppConfig) -> AsyncIOScheduler:
+    seed_backup_metric(settings.db_path)
     tz = ZoneInfo(cfg.timezone)
     sched = AsyncIOScheduler(timezone=tz)
 

@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import logging
 import re
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import ClassVar
 
+import defusedxml.ElementTree as DefusedET
 from selectolax.parser import HTMLParser
 
 from ..models import EventKind, TicketStatus, utcnow
@@ -39,7 +39,7 @@ class RssItem:
 
 
 def _parse_rss(text: str) -> list[RssItem]:
-    root = ET.fromstring(text)
+    root = DefusedET.fromstring(text)  # remote feed: block XXE / entity expansion
     items = []
     for item in root.iter("item"):
         guid = (item.findtext("guid") or item.findtext("link") or "").strip()
