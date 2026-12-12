@@ -15,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 from typing import ClassVar
 
 import defusedxml.ElementTree as DefusedET
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from ..models import EventKind, TicketStatus, utcnow
 from .base import Collector, FetchContext, NotModified, ParseDriftError, RawEvent, VenueInfo

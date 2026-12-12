@@ -18,7 +18,7 @@ import re
 from datetime import datetime
 from typing import ClassVar
 
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from ..core.dedup import normalize_title
 from ..models import EventKind, TicketStatus

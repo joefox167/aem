@@ -426,7 +426,7 @@ def test_bullock_poster_from_listing_card():
     real = [f for f in films if "/films/" in (f["url"] or "")]  # skip the newsletter card
     assert real and all(f["image"] and f["image"].startswith("https://") for f in real)
 
-    from selectolax.parser import HTMLParser
+    from selectolax.lexbor import LexborHTMLParser as HTMLParser
     img = HTMLParser('<img class="Listing-thumbnail-image" src="s.jpg" '
                      'srcset="a.jpg 300w, b.jpg 600w, c.jpg 1200w">').css_first("img")
     assert _poster(img) == "b.jpg"
