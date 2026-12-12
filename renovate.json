@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "AEM: Python deps (pyproject), base image digest (Dockerfile), SHA-pinned GitHub Actions. CI (ruff+S, pytest, pip-audit, gitleaks, Trivy gate) runs on every PR.",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
+  ],
+  "timezone": "America/Chicago",
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "Low-risk updates auto-merge once CI is green",
+      "matchUpdateTypes": ["patch", "digest", "pin", "pinDigest"],
+      "automerge": true,
+      "platformAutomerge": true
+    },
+    {
+      "description": "Keep the base image on Python 3.12 (match pyproject target-version)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["python"],
+      "allowedVersions": "/^3\\.12/"
+    },
+    {
+      "description": "Group GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    }
+  ]
+}
