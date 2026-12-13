@@ -10,7 +10,7 @@ case "$role" in change | security) ;; *) echo "usage: $0 change|security" >&2; e
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
 command -v codex >/dev/null || { echo "codex-review: codex is not installed; review not run" >&2; exit 3; }
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || echo "codex-review: uncommitted changes are not reviewed" >&2
+[[ -z "$(git status --porcelain)" ]] || { echo "codex-review: commit or stash your changes first; this reviews commits" >&2; exit 2; }
 
 git fetch -q origin main 2>/dev/null || echo "codex-review: could not fetch origin/main; using the local copy" >&2
 base="$(git merge-base origin/main HEAD)"
@@ -37,11 +37,17 @@ if ! timeout 1800 codex exec --sandbox read-only --ephemeral -C "$root" -o "$rep
   echo "codex-review: codex failed or returned nothing (rate limit?); review not run" >&2
   exit 3
 fi
-verdict="$(grep -E '^[*_` ]*VERDICT:' "$report" | tail -1 | sed -E 's/^[*_` ]*VERDICT:[*_` ]*//; s/[*_` ]+$//')"
 echo "codex-review: report $report" >&2
+# The verdict is the last two non-empty lines: REVIEWED <this sha>, then this role's VERDICT. Anything else: exit 3.
+mapfile -t tail2 < <(grep -v '^[[:space:]]*$' "$report" | tail -2 | sed -E 's/^[*_` ]+//; s/[*_` ]+$//' || true)
+reviewed="$(sed -nE 's/^REVIEWED:[*_` ]*([0-9a-f]{40})$/\1/p' <<<"${tail2[0]:-}")"
+verdict="$(sed -nE 's/^VERDICT:[*_` ]*([A-Z][A-Z ]*[A-Z])$/\1/p' <<<"${tail2[1]:-}")"
 echo "codex-review: verdict ${verdict:-<none>}" >&2
-case "$verdict" in
-  READY | "READY WITH NITS" | "NO BLOCKING ISSUES") exit 0 ;;
-  "NOT READY" | "BLOCKING ISSUES PRESENT") exit 1 ;;
-  *) echo "codex-review: no verdict line; read the report" >&2; exit 3 ;;
+if [[ "$reviewed" != "$sha" ]]; then
+  echo "codex-review: the report does not end with REVIEWED: $sha; read the report" >&2; exit 3
+fi
+case "$role:$verdict" in
+  change:READY | "change:READY WITH NITS" | "security:NO BLOCKING ISSUES") exit 0 ;;
+  "change:NOT READY" | "security:BLOCKING ISSUES PRESENT") exit 1 ;;
+  *) echo "codex-review: no valid $role verdict; read the report" >&2; exit 3 ;;
 esac

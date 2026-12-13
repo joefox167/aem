@@ -2,7 +2,7 @@
 
 Read the [shared workflow](docs/engineering/workflow.md) and the [domain model and architecture](docs/architecture.md). Collectors emit `RawEvent` and ingestion owns change classification and writes. Preserve stable source keys, naive UTC storage, and the rule that failures cannot advance removal counters. Use fixture-backed collector and notification tests.
 
-Use `scripts/verify.sh` for the local lint, test and harness checks, and `scripts/verify.sh --all` for full local verification. Required GitHub jobs test the PR, scan for secrets, build and scan the image. Main and release tags publish images through CI; deploying one is a separate pin in k8_cluster. Follow the [runtime isolation rules](docs/engineering/runtime.md) and use simulated services and task-local SQLite during development. Keep production credentials, live notifications and production data outside task sessions.
+Use `scripts/verify.sh` for the local lint, test and harness checks, and `scripts/verify.sh --all` for full local verification (it also needs `pip-audit==2.10.1` in the venv, as CI installs). Required GitHub jobs test the PR, scan for secrets, build and scan the image. Main and release tags publish images through CI; deploying one is a separate pin in k8_cluster. Follow the [runtime isolation rules](docs/engineering/runtime.md) and use simulated services and task-local SQLite during development. Keep production credentials, live notifications and production data outside task sessions.
 
 ## Flow
 
