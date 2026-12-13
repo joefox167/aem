@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_price.html" import ticket_price %}
 {% block title %}Movies{% endblock %}
 {% block content %}
 <h3>🎬 Movies</h3>
@@ -17,6 +18,7 @@
     <div class="meta">
       {{ film.venues | unique | join(' · ') }} · through {{ film.until.strftime('%a %b') }} {{ film.until.day }}
       {%- if film.row.event.attrs.get('format') and film.row.event.attrs.format != 'Standard' %} · {{ film.row.event.attrs.format }}{% endif %}
+      · {{ ticket_price(film.row.price) }}
       {%- if film.row.event.ticket_url %} · <a href="{{ film.row.event.ticket_url }}" target="_blank" rel="noopener">Tickets ↗</a>{% endif %}
     </div>
   </li>

@@ -3,6 +3,7 @@
    `hide_date`: the section heading already names the day, so skip the date block.
    `with_image`: highlight sections show the picture in the date block's place; the
    date block stays underneath, so a picture that fails to load reveals it. #}
+{%- from "_price.html" import ticket_price %}
 {%- set pic = with_image and row.image %}
 <li class="row{{ ' nodate' if hide_date and not pic }}{{ ' pic' if pic }}">
   {%- if pic %}
@@ -35,13 +36,13 @@
       · {{ row.category }}
       {%- if row.event.attrs.get('format') and row.event.attrs.format != 'Standard' %} · {{ row.event.attrs.format }}{% endif %}
       {#- phone: price and tickets ride along in the details line #}
-      {%- if row.price %}<span class="narrow"> · {{ row.price }}</span>{% endif %}
+      <span class="narrow"> · {{ ticket_price(row.price) }}</span>
       {%- if row.event.ticket_url %}<span class="narrow"> · <a class="tix-link" href="{{ row.event.ticket_url }}" target="_blank" rel="noopener">Tickets ↗</a></span>{% endif %}
     </div>
     {%- if row.openers %}<div class="meta">with {{ row.openers | join(', ') }}</div>{% endif %}
   </div>
   <div class="side wide">
-    {%- if row.price %}<span class="price">{{ row.price }}</span>{% endif %}
+    {{ ticket_price(row.price) }}
     {%- if row.event.ticket_url %}<a class="tix outline" role="button" href="{{ row.event.ticket_url }}" target="_blank" rel="noopener">Tickets</a>{% endif %}
   </div>
 </li>

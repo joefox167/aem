@@ -18,9 +18,11 @@ import re
 from datetime import datetime
 from typing import ClassVar
 
+import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 
 from ..core.dedup import normalize_title
+from ..fmt import price_bounds
 from ..models import EventKind, TicketStatus
 from .base import Collector, FetchContext, ParseDriftError, RawEvent, VenueInfo
 
@@ -28,11 +30,13 @@ log = logging.getLogger(__name__)
 
 FILMS_URL = "https://www.thestoryoftexas.com/visit/imax-and-films/"
 STORE_URL = "https://tickets.thestoryoftexas.com/mainstore"
+STORE_PRICES_URL = f"{STORE_URL}?vid=0"
 
 FILM_CATEGORY_RE = re.compile(
     r"^(IMAX(?:\s+DOC)?|TEXAS SPIRIT THEATER)\s*\|\s*(.+)$", re.IGNORECASE
 )
 MEMBER_SCREENING_RE = re.compile(r"^Member\s+IMAX\s+Screening:\s*(.+)$", re.IGNORECASE)
+USD_PRICE_RE = re.compile(r"\$([0-9]+(?:,[0-9]{3})*\.[0-9]{2})")
 
 MONTHS = {m: i for i, m in enumerate(
     ["january", "february", "march", "april", "may", "june", "july",
@@ -102,6 +106,18 @@ def _parse_store(html: str) -> list[dict]:
     return list(seen.values())
 
 
+def _category_prices(store: HTMLParser, category_id: str) -> dict:
+    amounts = []
+    for node in store.css(f".category{category_id} .product .priceValue"):
+        match = USD_PRICE_RE.fullmatch(node.text(strip=True))
+        if match:
+            amounts.append(float(match[1].replace(",", "")))
+    bounds = price_bounds(min(amounts), max(amounts)) if amounts else None
+    if bounds is None:
+        return {}
+    return {"price_min": bounds[0], "price_max": bounds[1], "price_currency": "USD"}
+
+
 POSTER_TARGET_WIDTH = 640
 
 
@@ -163,6 +179,16 @@ class BullockImaxCollector(Collector):
         listing = _parse_films_page(films_resp.text)
         listing_by_norm = {normalize_title(f["title"]): f for f in listing}
 
+        # The full storefront includes product prices. Keep the film list usable
+        # when the optional pricing page is unavailable.
+        price_store = None
+        try:
+            prices_resp = await ctx.get(STORE_PRICES_URL, conditional=True)
+            if prices_resp is not None:
+                price_store = HTMLParser(prices_resp.text)
+        except httpx.HTTPError as exc:
+            log.warning("bullock_imax: could not fetch ticket prices: %s", exc)
+
         events: list[RawEvent] = []
         for cat in categories:
             norm = normalize_title(cat["title"])
@@ -176,6 +202,8 @@ class BullockImaxCollector(Collector):
                 if "multisensory" in date_text.lower():
                     fmt = "Multisensory"
             attrs = {"format": fmt, "theater": cat["theater"]}
+            if price_store is not None:
+                attrs.update(_category_prices(price_store, cat["category_id"]))
             if card and card.get("image"):
                 attrs["image_url"] = card["image"]
             if cat["special"]:

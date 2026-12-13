@@ -10,7 +10,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
 from .. import changes, watch
-from ..fmt import local_stamp, local_today
+from ..fmt import local_stamp, local_today, price_label
 from ..models import ChangeLog, ChangeType, Event, TicketStatus, Venue, Watch, utcnow
 from . import listing
 
@@ -278,7 +278,9 @@ def search_page(request: Request, q: str = ""):
 
     results = api_search(request, q=q, limit=50) if q else []
     template = "_search_results.html" if request.headers.get("HX-Request") else "search.html"
-    return templates.TemplateResponse(request, template, _ctx(request) | {"q": q, "results": results})
+    return templates.TemplateResponse(request, template, _ctx(request) | {
+        "q": q, "results": results, "price_label": price_label,
+    })
 
 
 @router.get("/event/{event_id}", response_class=HTMLResponse)

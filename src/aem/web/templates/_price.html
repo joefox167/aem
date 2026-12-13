@@ -1,0 +1,3 @@
+{% macro ticket_price(label) -%}
+<span class="{{ 'price' if label else 'muted' }}">{{ label or 'Price unavailable' }}</span>
+{%- endmacro %}

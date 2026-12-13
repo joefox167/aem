@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from .. import metrics
+from ..fmt import price_bounds, price_currency
 from ..models import EventKind, TicketStatus, utcnow
 from .base import Collector, FetchContext, ParseDriftError, RawEvent, VenueInfo
 
@@ -207,6 +208,27 @@ def _classification(item: dict) -> tuple[str, str, str]:
     return "", "", ""
 
 
+def _ticket_prices(prices: list[dict]) -> dict:
+    by_currency: dict[str, tuple[float, float]] = {}
+    for price in prices:
+        if not isinstance(price, dict):
+            continue
+        currency = price_currency(price.get("currency"))
+        bounds = price_bounds(price.get("min"), price.get("max"))
+        if currency and bounds is not None:
+            lo, hi = by_currency.get(currency, bounds)
+            by_currency[currency] = min(lo, bounds[0]), max(hi, bounds[1])
+
+    # Austin events use USD when it is listed. A single other currency can also be shown.
+    currency = "USD" if "USD" in by_currency else None
+    if currency is None and len(by_currency) == 1:
+        currency = next(iter(by_currency))
+    if currency is None:
+        return {}
+    lo, hi = by_currency[currency]
+    return {"price_min": lo, "price_max": hi, "price_currency": currency}
+
+
 def _map_event(item: dict, now: datetime) -> RawEvent | None:
     event_id = item.get("id")
     title = (item.get("name") or "").strip()
@@ -240,13 +262,10 @@ def _map_event(item: dict, now: datetime) -> RawEvent | None:
     promoter = (item.get("promoter") or {}).get("name")
     if promoter:
         attrs["promoter"] = promoter
-    prices = item.get("priceRanges") or []
-    if prices:
-        # informational only: price is deliberately outside diff.MEANINGFUL_ATTRS
-        # so routine repricing cannot generate change entries
-        attrs["price_min"] = prices[0].get("min")
-        attrs["price_max"] = prices[0].get("max")
-        attrs["price_currency"] = prices[0].get("currency")
+    prices = item.get("priceRanges")
+    if isinstance(prices, list):
+        # Informational only, outside diff.MEANINGFUL_ATTRS.
+        attrs.update(_ticket_prices(prices))
     public_start = ((item.get("sales") or {}).get("public") or {}).get("startDateTime")
     if public_start:
         attrs["public_sale_start"] = public_start

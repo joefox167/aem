@@ -48,8 +48,10 @@
     .dateblock .tba { display:block; font-size:.8rem; font-weight:600; padding:.45rem 0; }
     .row .title { font-weight:600; text-decoration:none; margin-right:.3rem; }
     .row .meta { color:var(--pico-muted-color); font-size:.85rem; }
-    .row .side { display:flex; flex-direction:column; align-items:flex-end; gap:.3rem; }
-    .row .price { font-size:.85rem; font-weight:600; white-space:nowrap; }
+    .row .side { display:flex; flex-direction:column; align-items:flex-end; gap:.3rem;
+                 font-size:.85rem; text-align:right; }
+    .price { color:var(--pico-color); font-weight:600; font-variant-numeric:tabular-nums;
+             white-space:nowrap; }
     .row a.tix { padding:.2rem .7rem; font-size:.8rem; margin:0; white-space:nowrap; }
     .tag { display:inline-block; padding:.05rem .45rem; border-radius:.6rem; font-size:.7rem;
            font-weight:600; vertical-align:middle; margin-right:.2rem; color:#fff; }

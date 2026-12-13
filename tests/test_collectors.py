@@ -1,5 +1,4 @@
 import json
-import re
 from datetime import datetime, timedelta
 
 import pytest
@@ -8,7 +7,7 @@ from httpx import Response
 
 from aem.collectors.acl_live import RSS_URL, AclLiveCollector
 from aem.collectors.base import FetchContext, ParseDriftError
-from aem.collectors.bullock_imax import FILMS_URL, STORE_URL, BullockImaxCollector
+from aem.collectors.bullock_imax import FILMS_URL, STORE_PRICES_URL, STORE_URL, BullockImaxCollector
 from aem.collectors.paramount import BASE_URL as PARAMOUNT_URL
 from aem.collectors.paramount import ParamountCollector, _map_event
 from aem.collectors.ticketmaster import AUSTIN_GEOHASH, TicketmasterCollector
@@ -53,7 +52,9 @@ async def test_acl_live_parses_rss_and_details(ctx):
 
 @respx.mock
 async def test_bullock_parses_store_and_listing(ctx):
-    respx.get(url__regex=re.escape(STORE_URL) + ".*").mock(
+    respx.get(STORE_PRICES_URL).mock(
+        return_value=Response(200, text=fixture_text("bullock_prices.html")))
+    respx.get(STORE_URL).mock(
         return_value=Response(200, text=fixture_text("bullock_store.html")))
     respx.get(FILMS_URL).mock(
         return_value=Response(200, text=fixture_text("bullock_films.html")))
@@ -70,6 +71,9 @@ async def test_bullock_parses_store_and_listing(ctx):
     assert odyssey.venue_slug == "bullock-imax"
     assert "categoryId=1329" in odyssey.ticket_url
     assert odyssey.ticket_status == TicketStatus.on_sale
+    assert odyssey.attrs["price_min"] == 14
+    assert odyssey.attrs["price_max"] == 17.5
+    assert odyssey.attrs["price_currency"] == "USD"
 
     trex = by_title["T.REX 3D"]
     assert trex.attrs["format"] == "3D"
@@ -80,14 +84,28 @@ async def test_bullock_parses_store_and_listing(ctx):
     assert "thestoryoftexas.com/films/shipwrecked" in shipwrecked.event_url
     assert shipwrecked.starts_at is not None
     assert shipwrecked.ends_at is not None
+    assert shipwrecked.attrs["price_min"] == shipwrecked.attrs["price_max"] == 6
 
     member = next(e for e in events if "Horse Power" in e.title
                   and e.attrs.get("special_presentation"))
     assert member.attrs["special_presentation"] == "Member Screening"
+    assert "price_min" not in member.attrs
 
     # non-film categories are filtered out
     assert not any("Parking" in e.title or "Membership" in e.title or "Donation" in e.title
                    for e in events)
+
+
+@respx.mock
+async def test_bullock_keeps_events_when_price_page_fails(ctx):
+    respx.get(STORE_URL).mock(return_value=Response(200, text=fixture_text("bullock_store.html")))
+    respx.get(FILMS_URL).mock(return_value=Response(200, text=fixture_text("bullock_films.html")))
+    respx.get(STORE_PRICES_URL).mock(return_value=Response(503))
+
+    events = await BullockImaxCollector().fetch(ctx)
+
+    assert any(e.source_key == "cat:1329" for e in events)
+    assert all("price_min" not in e.attrs for e in events)
 
 
 TM_OPTIONS = {"api_key": "test-key", "segments": ["Music"],
@@ -154,6 +172,25 @@ async def test_ticketmaster_maps_discovery_events(ctx):
     assert nutcracker.kind == EventKind.live_performance
     # local date/time without a UTC dateTime is converted through the venue tz
     assert nutcracker.starts_at == datetime(2026, 12, 13, 1, 30)
+
+
+@respx.mock
+async def test_ticketmaster_uses_valid_ranges_in_the_events_currency(ctx):
+    show = _tm_payload()["_embedded"]["events"][0]
+    show["priceRanges"] = [
+        {"min": 0, "max": 0, "currency": "USD"},
+        {"min": 10, "max": 200, "currency": "CAD"},
+        {"min": 30.5, "max": 75, "currency": "USD"},
+        {"min": 50, "max": 120.5, "currency": "USD"},
+        {"min": None, "max": 500, "currency": "USD"},
+    ]
+    respx.get(url__startswith=TM_URL).mock(return_value=Response(200, json=_tm_payload([show])))
+
+    event, = await TicketmasterCollector(TM_OPTIONS).fetch(ctx)
+
+    assert event.attrs["price_min"] == 30.5
+    assert event.attrs["price_max"] == 120.5
+    assert event.attrs["price_currency"] == "USD"
 
 
 @respx.mock

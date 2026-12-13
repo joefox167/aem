@@ -47,9 +47,14 @@ def test_upcoming_sale_ignores_placeholder_and_past():
 
 
 @pytest.mark.parametrize("attrs,expected", [
-    ({"price_min": 27.62, "price_max": 104.87}, "$28–$105"),
-    ({"price_min": 28.61, "price_max": 28.61}, "$29"),
+    ({"price_min": 27.62, "price_max": 104.87}, "$27.62–$104.87"),
+    ({"price_min": 28.61, "price_max": 28.61}, "$28.61"),
+    ({"price_min": 15, "price_max": 15}, "$15"),
+    ({"price_min": 1000, "price_max": 1400, "price_currency": "CAD"}, "CAD 1,000–1,400"),
     ({"price_min": 0.0, "price_max": 0.0}, None),
+    ({"price_min": 50, "price_max": 10}, None),
+    ({"price_min": float("nan"), "price_max": 50}, None),
+    ({"price_min": False, "price_max": 50}, None),
     ({}, None),
 ])
 def test_price_label(attrs, expected):
@@ -162,7 +167,8 @@ def client(session_factory, cfg):
         s.add_all([
             Event(source="t", source_key="a", venue_id=venue.id, kind="concert",
                   title="Soon Band", title_norm="soon band", content_hash="a",
-                  starts_at=now + timedelta(days=2), attrs={"genre": "Rock"},
+                  starts_at=now + timedelta(days=2),
+                  attrs={"genre": "Rock", "price_min": 20, "price_max": 45.75},
                   ticket_status="sold_out", first_seen=old),
             Event(source="t", source_key="b", venue_id=venue.id, kind="movie",
                   title="Old Film", title_norm="old film", content_hash="b",
@@ -202,6 +208,16 @@ def test_events_page_filters_and_hides_past(client):
 
     html = client.get("/events?kind=comedy").text
     assert "Presale Comic" in html and "Soon Band" not in html
+
+
+@pytest.mark.parametrize("path", ["/", "/events", "/event/1", "/search?q=Soon+Band"])
+def test_prices_are_visible_where_users_browse_events(client, path):
+    assert "$20–$45.75" in client.get(path).text
+
+
+@pytest.mark.parametrize("path", ["/events?kind=comedy", "/event/3", "/search?q=Presale+Comic"])
+def test_missing_event_prices_are_labeled(client, path):
+    assert "Price unavailable" in client.get(path).text
 
 
 def test_events_htmx_returns_partial(client):
@@ -418,6 +434,7 @@ def test_movies_page_splits_screenings_from_long_runs(client, session_factory):
                   first_seen=now - timedelta(days=9)),
             Event(source="t", source_key="m2", venue_id=1, kind="movie", title="Horse Power",
                   title_norm="horse power", content_hash="m", starts_at=now - timedelta(days=100),
+                  attrs={"price_min": 8, "price_max": 10},
                   ends_at=now + timedelta(days=200), first_seen=now - timedelta(days=9)),
         ])
         s.commit()
@@ -425,6 +442,7 @@ def test_movies_page_splits_screenings_from_long_runs(client, session_factory):
     assert html.index("Screenings") < html.index("Jaws") < html.index("Always showing") \
         < html.index("Horse Power")
     assert html.count(">Horse Power<") == 1 or html.count("Horse Power</strong>") == 1
+    assert "$8–$10" in html.split("Always showing", 1)[1]
 
 
 def test_filters_fold_behind_a_toggle(client):

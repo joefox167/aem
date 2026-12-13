@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_price.html" import ticket_price %}
 {% block title %}{{ event.title }}{% endblock %}
 {% block content %}
 {% if row.image %}<img class="hero" src="{{ row.image }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
@@ -8,7 +9,7 @@
 <p class="muted">
   {{ venue.name if venue else '?' }} · {{ row.category }} · {{ fmt(event.starts_at) }}
   {%- if event.ends_at %} – {{ fmt(event.ends_at, False) }}{% endif %}
-  {%- if row.price %} · {{ row.price }}{% endif %}
+  · {{ ticket_price(row.price) }}
 </p>
 <p>
   {% if event.attrs.get('tour') %}<strong>{{ event.attrs.tour }}</strong><br>{% endif %}

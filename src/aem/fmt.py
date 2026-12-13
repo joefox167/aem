@@ -1,4 +1,4 @@
-"""Local-time formatting shared by the dashboard and the digest email.
+"""Display formatting shared by the dashboard and the digest email.
 
 Lives here rather than in `web` because `notify` needs it too, and
 `notify -> web -> api -> notify` would be circular.
@@ -130,14 +130,37 @@ def upcoming_sale(attrs: dict | None, now: datetime) -> datetime | None:
     return when
 
 
+def price_bounds(lo: object, hi: object) -> tuple[float, float] | None:
+    """Validate published prices. Ticketmaster can use zero for both bounds as a placeholder."""
+    if type(lo) in (int, float) and type(hi) in (int, float) and 0 <= lo <= hi < float("inf") and hi > 0:
+        return lo, hi
+    return None
+
+
+def price_currency(value: object) -> str | None:
+    """Austin events with older price records may have no stored currency."""
+    if value is None or value == "":
+        return "USD"
+    if isinstance(value, str) and len(value) == 3 and value.isascii() and value.isalpha():
+        return value.upper()
+    return None
+
+
 def price_label(attrs: dict | None) -> str | None:
-    """"$28", "$28–$105", or None. A 0/0 range is a missing price, not a free show."""
+    """Format the published range or a single amount for a fixed ticket price."""
     attrs = attrs or {}
-    lo, hi = attrs.get("price_min"), attrs.get("price_max")
-    if not isinstance(lo, (int, float)) or not isinstance(hi, (int, float)) or hi <= 0:
+    bounds = price_bounds(attrs.get("price_min"), attrs.get("price_max"))
+    currency = price_currency(attrs.get("price_currency"))
+    if bounds is None or currency is None:
         return None
-    lo_s, hi_s = f"${round(lo)}", f"${round(hi)}"
-    return lo_s if lo_s == hi_s else f"{lo_s}–{hi_s}"
+
+    def amount(value: float) -> str:
+        number = f"{value:,.2f}" if value % 1 else f"{int(value):,}"
+        return f"${number}" if currency == "USD" else number
+
+    lo, hi = map(amount, bounds)
+    label = lo if lo == hi else f"{lo}–{hi}"
+    return label if currency == "USD" else f"{currency} {label}"
 
 
 def local_today(tz_name: str) -> date:

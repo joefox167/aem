@@ -1,3 +1,4 @@
+{% from "_price.html" import ticket_price %}
 {% if q and not results %}
 <p class="muted">No matches for “{{ q }}”.</p>
 {% elif results %}
@@ -6,7 +7,7 @@
   <li class="item">
     <a href="/event/{{ r.id }}"><strong>{{ r.title }}</strong></a>
     <span class="badge {{ r.ticket_status }}">{{ r.ticket_status.replace('_',' ') }}</span>
-    <br><span class="muted">{{ r.venue or '?' }} · {{ r.starts_at or 'TBA' }} · {{ r.kind.replace('_',' ') }}</span>
+    <br><span class="muted">{{ r.venue or '?' }} · {{ r.starts_at or 'TBA' }} · {{ r.kind.replace('_',' ') }} · {{ ticket_price(price_label(r.attrs)) }}</span>
   </li>
   {% endfor %}
 </ul>
