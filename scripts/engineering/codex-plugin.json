@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/openai/codex-plugin-cc.git",
+  "revision": "db52e28f4d9ded852ab3942cea316258ae4ef346",
+  "version": "1.0.6",
+  "license": "Apache-2.0"
+}

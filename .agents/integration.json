@@ -1,0 +1,6 @@
+{
+  "repository": "joefox167/aem",
+  "base": "main",
+  "required_checks": ["test", "secrets", "build"],
+  "method": "--merge"
+}

@@ -1,0 +1,121 @@
+{
+  ".agents/skill-sources.json": {
+    "executable": false,
+    "sha256": "579644ba23651a73f4ba2bac42ce4adbc653b2931cf7fe7836430d5440d4e4ae"
+  },
+  ".agents/skills/develop-feature/SKILL.md": {
+    "executable": false,
+    "sha256": "a407ac91ba9ef790ed9adbfc696571b142df04ba8347b91cf4dc6508c9bb45ea"
+  },
+  ".agents/skills/engineering-retrospective/SKILL.md": {
+    "executable": false,
+    "sha256": "52b9a501a63b14c5691cd3389456c88b59eccc2d0828c824efce7d1059443fc4"
+  },
+  ".agents/skills/grilling/LICENSE": {
+    "executable": false,
+    "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+  },
+  ".agents/skills/grilling/SKILL.md": {
+    "executable": false,
+    "sha256": "1c2802575268b598c24d39a7d1c9c3c2bdbd64a7e0bb8b37153949a58c1eda44"
+  },
+  ".agents/skills/handoff/LICENSE": {
+    "executable": false,
+    "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+  },
+  ".agents/skills/handoff/SKILL.md": {
+    "executable": false,
+    "sha256": "edb71ff4417dc9348831f0a315692641a0f73baef3f8a9958c1532ed2a69642a"
+  },
+  ".agents/skills/handoff/agents/openai.yaml": {
+    "executable": false,
+    "sha256": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+  },
+  ".agents/skills/production-readiness/SKILL.md": {
+    "executable": false,
+    "sha256": "2239eec1b5f6c9ef3f2fd39bf0a3a9032d3e959fc11367a80e81d6356da4462c"
+  },
+  ".agents/skills/refactor-system/SKILL.md": {
+    "executable": false,
+    "sha256": "a058a15a77b0c28553989ab33a628ab3010aa90ddbdb8b6602c3fbdb1a6bdb03"
+  },
+  ".agents/skills/resolve-bug/SKILL.md": {
+    "executable": false,
+    "sha256": "5dbc910cf1d330109e75fc4c9a8eb452b5dc3b3aacc218df610c649304fc3ce9"
+  },
+  ".agents/skills/review-architecture/SKILL.md": {
+    "executable": false,
+    "sha256": "7775f05e627d94cb2ccdbc9ef56d7a795d94249e7583404540825e2aee8740e0"
+  },
+  ".agents/skills/review-changes/SKILL.md": {
+    "executable": false,
+    "sha256": "f2896c21ac1b7d0144c649900390e53acebabd4e62ebb9eb492329c4325e3401"
+  },
+  ".claude/skills/develop-feature": {
+    "link": "../../.agents/skills/develop-feature"
+  },
+  ".claude/skills/engineering-retrospective": {
+    "link": "../../.agents/skills/engineering-retrospective"
+  },
+  ".claude/skills/grilling": {
+    "link": "../../.agents/skills/grilling"
+  },
+  ".claude/skills/handoff": {
+    "link": "../../.agents/skills/handoff"
+  },
+  ".claude/skills/production-readiness": {
+    "link": "../../.agents/skills/production-readiness"
+  },
+  ".claude/skills/refactor-system": {
+    "link": "../../.agents/skills/refactor-system"
+  },
+  ".claude/skills/resolve-bug": {
+    "link": "../../.agents/skills/resolve-bug"
+  },
+  ".claude/skills/review-architecture": {
+    "link": "../../.agents/skills/review-architecture"
+  },
+  ".claude/skills/review-changes": {
+    "link": "../../.agents/skills/review-changes"
+  },
+  "PLANS.md": {
+    "executable": false,
+    "sha256": "150ee824c2d932bac34c634c3210a4cafbb987cd3f110a613e214e613a01b6b0"
+  },
+  "docs/engineering/execplan-template.md": {
+    "executable": false,
+    "sha256": "cac3baf0b7aeed937e407b7fb5c84b207060fe5a8bf0fcc2b1ab00cc379843fb"
+  },
+  "docs/engineering/runtime.md": {
+    "executable": false,
+    "sha256": "98419b3e86afa346243d74216950ef2b56f09d6445d3ea809c2a4659fbe825b4"
+  },
+  "docs/engineering/workflow.md": {
+    "executable": false,
+    "sha256": "47fd0df22e1bae6d42ef75d5f0fcd4c1ad14900cd8929d9cf9c4d9db23ea4af2"
+  },
+  "scripts/engineering/claude-codex.py": {
+    "executable": true,
+    "sha256": "fd97c4f717e2645c6bc1c49216816c66eaa97b72e986847c2ae55177fce5c840"
+  },
+  "scripts/engineering/codex-plugin.json": {
+    "executable": false,
+    "sha256": "2c469aa30f3be833814a9aa3a3ebf311f424bb6f018f1016b01d4509c15dfdd7"
+  },
+  "scripts/engineering/integrate.py": {
+    "executable": true,
+    "sha256": "170b8c458e971ff15ed37d0cc8c36cdd17d0082be4b2ff0799e6f7fd77637dd0"
+  },
+  "scripts/engineering/task.py": {
+    "executable": true,
+    "sha256": "99fb69c03668306a023edf6b6b96c17a7ed4cf81bddfb3205df002b058b2bf39"
+  },
+  "scripts/engineering/validate.py": {
+    "executable": true,
+    "sha256": "eaab0ea124ad28009ba10d813bbe871d63f16cfad98b0c1bd4bf916548ce645d"
+  },
+  "scripts/tests/test_engineering.py": {
+    "executable": false,
+    "sha256": "3b0b3b5294e0d831f5e0731ea1ae971eacf02e549ce0c0a86350de48176ec5b9"
+  }
+}
