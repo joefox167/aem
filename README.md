@@ -49,7 +49,7 @@ Or `docker compose up --build`.
 
 ## Before pushing
 
-`scripts/check.sh` runs exactly what CI runs — `ruff check src tests` and `pytest -q` —
+`scripts/check.sh` runs the app checks in CI, including `ruff check src tests` and `pytest -q`,
 against the tool versions pinned in `pyproject.toml`. It refuses to run if the venv has
 drifted from the pinned ruff, because a local check on a different linter version is not
 a check at all.
@@ -60,7 +60,7 @@ Install it as a pre-push hook, once per clone:
 cp scripts/hooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 ```
 
-A push CI would reject is then blocked locally; `git push --no-verify` bypasses it.
+The hook runs the local gate. GitHub CI governs integration.
 
 Ruff is pinned exactly. A ruff minor release can promote new rules to its default set
 and redden CI with no code change — the pin means that happens when you bump it, not
@@ -105,3 +105,5 @@ the [k8_cluster](https://github.com/joefox167/k8_cluster) repo at `fleet/web-aem
 push the k8s repo, and the Fleet agent upgrades the release. Do not run `helm upgrade`
 by hand — it races Fleet's reconcile and the drift is reverted anyway. See
 [docs/operations.md](docs/operations.md).
+
+See the [engineering workflow](docs/engineering/workflow.md) for isolated task worktrees, independent reviews, and agent-led PR integration. Run `scripts/verify.sh` for the shared local checks.

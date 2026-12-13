@@ -1,0 +1,59 @@
+{
+  "develop-feature": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/develop-feature/SKILL.md",
+    "claude_sha256": "568777208f01db4ef0f26ce45be34f238dfa40fe3f6b1587ba2c2641cda5c019",
+    "codex_sha256": "4e9d4d463f86fed82950d97526767218a57719dc4c1c7e6e2af25c921401d39e"
+  },
+  "engineering-retrospective": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/engineering-retrospective/SKILL.md",
+    "claude_sha256": "a0a84bd31760638c0098b25b34fdc9f877c7fdde168af5542f99c2ecc8590e2f",
+    "codex_sha256": "d8eb38e65e7bd6b44bf0eb4f76f40b154af6cb71385f1113592a099833a2e623"
+  },
+  "grilling": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/grilling/SKILL.md",
+    "claude_sha256": "befdff1e27a1dfe2a294d5871169ac1afe16d983911daa4f32627514a48c1e15",
+    "upstream": "https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336/skills/productivity/grilling",
+    "license": "MIT"
+  },
+  "handoff": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/handoff/SKILL.md",
+    "claude_sha256": "c91dd9b92d6c412dbc54935894833d6f740d4e2f1bd99ad94d9dd3504f51d7c4",
+    "codex_sha256": "9d8082fc1cb843f69d8dc1d97dacef9583b1edc931c97c22a3c31fda7bf71657",
+    "upstream": "https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336/skills/productivity/handoff",
+    "license": "MIT"
+  },
+  "production-readiness": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/production-readiness/SKILL.md",
+    "claude_sha256": "a7eae22db3538c73cca4112060a2afe8f3cf6420c5974bcd9ab29235d9ce9b1e",
+    "codex_sha256": "a324ad7b7bac36c5705bafdb727834203c0ce657082ca72d70f8399a2200b6f1"
+  },
+  "refactor-system": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/refactor-system/SKILL.md",
+    "claude_sha256": "841a434152e7cff916eecd5e2d1f341831dbb5a61068932ddd812fa77a2deb5c",
+    "codex_sha256": "bd26e4fc70ffc14d81ecab85eef77983fc609b2d515b8c150219e2ed148c7490"
+  },
+  "resolve-bug": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/resolve-bug/SKILL.md",
+    "claude_sha256": "6a0fe61e3f9c4e05f0591907bea77611520b3bc7b3b24ba8702fabd54a5ef3ab",
+    "codex_sha256": "f053c7774cf297370c3454bc9863c8cc40eff60148b338caf06213da5972e2ae"
+  },
+  "review-architecture": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/review-architecture/SKILL.md",
+    "claude_sha256": "22f2326128dea4e8014a4cc7ebffef5327b9f9436c134b6bf92a4ea915e7e9dd",
+    "codex_sha256": "b398fea6414b116fecf2312a8d1e2d49ef4fb0f338110fe857d96ec3bc3703bd"
+  },
+  "review-changes": {
+    "project_revision": "b181e794c4a1cf62bbd20569328ddd32bcf11433",
+    "claude_path": ".claude/skills/review-changes/SKILL.md",
+    "claude_sha256": "1693c9f9fc6f864615da8192abbc8000b3f2b640977f9061aa91d66317766e10",
+    "codex_sha256": "c9cc3549775b44d2a8d98a6269459b11d877beffd5b6686554c63c7965ec996a"
+  }
+}

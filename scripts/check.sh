@@ -6,8 +6,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-PY=".venv/bin/python"
-[[ -x "$PY" ]] || PY="python3"
+PY="${AEM_CHECK_PYTHON:-.venv/bin/python}"
+[[ -n "${AEM_CHECK_PYTHON:-}" || -x "$PY" ]] || PY="python3"
 
 pinned=$(sed -n 's/^ *"ruff==\([0-9.]*\)",.*/\1/p' pyproject.toml)
 installed=$("$PY" -m ruff --version 2>/dev/null | awk '{print $2}') || installed=""

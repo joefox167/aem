@@ -1,0 +1,6 @@
+# The parent environment owns sandbox and approval policy.
+[sandbox_workspace_write]
+network_access = false
+
+[agents]
+max_concurrent_threads_per_session = 2
