@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from .. import metrics, watch
 from ..changes import change_details, group_items, is_news, show_key
 from ..config import AppConfig, Settings
-from ..fmt import category, local_stamp, local_today, upcoming_sale
+from ..fmt import category, local_stamp, local_today, price_label, upcoming_sale
 from ..models import ChangeLog, ChangeType, Event, NotificationSent, Venue, utcnow
 from . import email as email_sender
 
@@ -73,6 +73,7 @@ def build_digest(session: Session, cfg: AppConfig) -> dict:
             "venue": venue_name,
             "when": local_stamp(event.starts_at, tz, this_year=this_year),
             "category": category(event),
+            "price": price_label(event.attrs),
             "on_sale": _on_sale(event, tz, this_year),
             "change": change,
             "watched": wl.matches(event),

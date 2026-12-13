@@ -17,7 +17,8 @@ def _seed(session_factory):
         s.flush()
         movie = Event(source="bullock_imax", source_key="cat:1329", venue_id=theater.id,
                       kind="movie", title="The Odyssey", title_norm="odyssey",
-                      content_hash="a", ticket_status="on_sale", attrs={"format": "IMAX"},
+                      content_hash="a", ticket_status="on_sale",
+                      attrs={"format": "IMAX", "price_min": 14, "price_max": 17.50},
                       event_url="https://www.thestoryoftexas.com/imax/the-odyssey")
         show = Event(source="acl_live", source_key="g1", venue_id=hall.id,
                      kind="comedy", title="John Mulaney", title_norm="john mulaney",
@@ -63,6 +64,19 @@ def test_build_and_render_digest(session_factory):
     # category badges: source genre wins, event kind is the fallback
     assert ">Comedy<" in html
     assert ">Film<" in html
+
+
+def test_both_digest_formats_show_ticket_prices(session_factory):
+    _seed(session_factory)
+    with session_factory() as s:
+        data = digest.build_digest(s, AppConfig())
+
+    html = digest.render_digest(data, Settings(), "Testday")
+    text = digest.render_digest_text(data, "Testday")
+    assert "$14–$17.50" in html and "$14–$17.50" in text
+    assert html.count("Price unavailable") == 2
+    assert text.count("Price unavailable") == 2
+    assert ">Film</span> <a" in html
 
 
 def test_event_without_public_url_renders_unlinked(session_factory):
