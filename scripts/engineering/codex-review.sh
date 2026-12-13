@@ -20,7 +20,9 @@ mkdir -p "$reports"
 report="$reports/${sha:0:12}-$role-$(date +%Y%m%dT%H%M%S).md"
 prompt="$(mktemp)"; trap 'rm -f "$prompt"' EXIT
 {
-  awk '/^---$/ { n++; next } n >= 2' ".claude/agents/$role-reviewer.md"
+  # The rubric comes from origin/main so a branch can't rewrite its own review (the branch copy only bootstraps it).
+  { git show "origin/main:.claude/agents/$role-reviewer.md" 2>/dev/null || cat ".claude/agents/$role-reviewer.md"; } \
+    | awk '/^---$/ { n++; next } n >= 2'
   cat <<EOF
 
 ## This review

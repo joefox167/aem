@@ -20,11 +20,6 @@
       "Bash(kubectl delete *)",
       "Bash(helm upgrade *)",
       "Bash(helm uninstall *)"
-    ],
-    "allow": [
-      "Bash(scripts/verify.sh *)",
-      "Bash(scripts/engineering/codex-review.sh *)",
-      "Bash(scripts/engineering/integrate.py *)"
     ]
   }
 }
